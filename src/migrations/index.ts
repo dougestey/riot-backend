@@ -7,6 +7,7 @@ import * as migration_20260928_163242_social_event_ingestion from './20260928_16
 import * as migration_20260928_163941_social_event_ingestion_followup from './20260928_163941_social_event_ingestion_followup'
 import * as migration_20260928_164016_social_event_ingestion_jobs from './20260928_164016_social_event_ingestion_jobs'
 import * as migration_20260928_165040_social_event_ingestion_concurrency from './20260928_165040_social_event_ingestion_concurrency'
+import * as migration_20261204_160000_apify_facebook_import from './20261204_160000_apify_facebook_import'
 
 export const migrations = [
   {
@@ -53,5 +54,10 @@ export const migrations = [
     up: migration_20260928_165040_social_event_ingestion_concurrency.up,
     down: migration_20260928_165040_social_event_ingestion_concurrency.down,
     name: '20260928_165040_social_event_ingestion_concurrency',
+  },
+  {
+    up: migration_20261204_160000_apify_facebook_import.up,
+    down: migration_20261204_160000_apify_facebook_import.down,
+    name: '20261204_160000_apify_facebook_import',
   },
 ]

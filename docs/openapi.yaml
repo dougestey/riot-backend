@@ -426,6 +426,32 @@ paths:
         '200':
           description: Polling and extraction counts
 
+  /api/integrations/apify/webhook:
+    post:
+      tags: [SocialIngestion]
+      summary: Queue an Apify dataset import after a successful actor run
+      description: >
+        Accepts x-apify-webhook-secret or Authorization Bearer, both compared with
+        APIFY_WEBHOOK_SECRET. Only ACTOR.RUN.SUCCEEDED is queued.
+      parameters:
+        - in: header
+          name: x-apify-webhook-secret
+          schema:
+            type: string
+      responses:
+        '202':
+          description: Import job queued
+        '200':
+          description: Event type ignored
+        '401':
+          description: Webhook secret did not match
+        '400':
+          description: Body is missing the run or dataset id
+        '403':
+          description: Actor is not allowed
+        '503':
+          description: Webhook secret is not configured
+
   /api/integrations/facebook/feasibility:
     get:
       tags: [SocialIngestion]

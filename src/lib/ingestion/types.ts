@@ -21,6 +21,7 @@ export type NormalizedEvent = {
   isAllDay?: boolean
   description?: string
   canonicalUrl?: string
+  website?: string
   locationText?: string
   venueId?: number
   featuredImageId?: number

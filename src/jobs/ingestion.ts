@@ -1,5 +1,6 @@
 import type { TaskConfig } from 'payload'
 
+import { fetchApifyDatasetItems, importApifyDataset } from '@/lib/ingestion/apify'
 import { syncGoogleConnection } from '@/lib/ingestion/google'
 import { pollInstagramVenue } from '@/lib/ingestion/instagram'
 
@@ -16,6 +17,11 @@ type VenueTask = {
 type PollAllTask = {
   input: Record<string, never>
   output: { attempted: number; failed: number }
+}
+
+type ApifyRunTask = {
+  input: { runId: string; datasetId: string }
+  output: { seen: number; created: number; updated: number; review: number; failed: number }
 }
 
 export const syncGoogleCalendarTask: TaskConfig<ConnectionTask> = {
@@ -132,9 +138,31 @@ export const pollInstagramVenuesTask: TaskConfig<PollAllTask> = {
   },
 }
 
+export const importApifyRunTask: TaskConfig<ApifyRunTask> = {
+  slug: 'importApifyRun',
+  inputSchema: [
+    { name: 'runId', type: 'text', required: true },
+    { name: 'datasetId', type: 'text', required: true },
+  ],
+  outputSchema: [
+    { name: 'seen', type: 'number', required: true },
+    { name: 'created', type: 'number', required: true },
+    { name: 'updated', type: 'number', required: true },
+    { name: 'review', type: 'number', required: true },
+    { name: 'failed', type: 'number', required: true },
+  ],
+  concurrency: ({ input }) => `apify-run:${input.runId}`,
+  retries: { attempts: 3, backoff: { type: 'exponential', delay: 10_000 } },
+  handler: async ({ input, req }) => {
+    const items = await fetchApifyDatasetItems(input.datasetId)
+    return { output: await importApifyDataset(req, items) }
+  },
+}
+
 export const ingestionTasks = [
   syncGoogleCalendarTask,
   pollInstagramVenueTask,
   pollGoogleCalendarsTask,
   pollInstagramVenuesTask,
+  importApifyRunTask,
 ]
