@@ -373,7 +373,8 @@ export async function ingestNormalizedEvent(
     timezone: event.timezone || 'UTC',
     venue: event.venueId,
     city: event.cityId,
-    website: canonicalUrl,
+    website: safeExternalURL(event.website) || canonicalUrl,
+    ...(event.locationText?.trim() ? { locationText: event.locationText.trim() } : {}),
     featuredImage: event.featuredImageId,
     sync: {
       source: event.source,

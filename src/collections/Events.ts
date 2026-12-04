@@ -141,6 +141,13 @@ export const Events: CollectionConfig = {
               },
             },
             {
+              name: 'locationText',
+              type: 'text',
+              admin: {
+                description: 'Place or address from an import when no venue is linked',
+              },
+            },
+            {
               name: 'website',
               type: 'text',
               admin: {

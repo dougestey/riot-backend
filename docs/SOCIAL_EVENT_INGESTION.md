@@ -50,6 +50,30 @@ thumbnails are copied into Payload Media before their CDN URLs expire. OpenAI St
 extract event details; incomplete or low-confidence results remain in review and never publish.
 Set `OPENAI_API_KEY` and optionally pin `OPENAI_VISION_MODEL`.
 
+## Apify Facebook runs
+
+Set a city's `apifyLabel` to the exact `city` string the actor writes, such as
+`Saint John, New Brunswick`. Rows in that run with a null city use that city when every other
+row names the same label.
+
+In Apify, add an actor webhook for `ACTOR.RUN.SUCCEEDED`:
+
+- URL: `https://<host>/api/integrations/apify/webhook`
+- Header: `x-apify-webhook-secret: <APIFY_WEBHOOK_SECRET>`
+- Optional: set `APIFY_ACTOR_ID` so only that actor is accepted
+
+The webhook checks the secret and queues `importApifyRun`. It does not download the dataset.
+`npm run jobs:run`, already scheduled every minute, fetches the dataset with `APIFY_TOKEN` and
+creates draft events. Admins can read the job under **System → Payload Jobs**: task slug, queue,
+created time, completed time, and the error flag. The task log output is
+`seen`, `created`, `updated`, `review`, and `failed`. Per-event detail stays on ingestion records.
+The jobs collection is read-only there. Queue, run, and cancel stay on the admin job APIs.
+
+A repeated webhook for the same Facebook event updates the existing draft. A run whose city
+labels do not match one `apifyLabel` fails the job and names the labels it saw. Set the label
+and let the job retry. Cover images are copied from Facebook's CDN. An expired image still
+leaves the draft. Nothing is published automatically.
+
 ## Facebook Graph gate
 
 Meta currently restricts User/Page Event access to Facebook Marketing Partners. Direct Graph

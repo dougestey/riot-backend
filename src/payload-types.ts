@@ -123,6 +123,7 @@ export interface Config {
       pollInstagramVenue: TaskPollInstagramVenue
       pollGoogleCalendars: TaskPollGoogleCalendars
       pollInstagramVenues: TaskPollInstagramVenues
+      importApifyRun: TaskImportApifyRun
       inline: {
         input: unknown
         output: unknown
@@ -268,6 +269,10 @@ export interface City {
    */
   timezone: string
   active: boolean
+  /**
+   * Exact city string from an Apify Facebook run, such as "Saint John, New Brunswick"
+   */
+  apifyLabel?: string | null
   updatedAt: string
   createdAt: string
 }
@@ -318,6 +323,10 @@ export interface Event {
    * Normalized city used for authorization and discovery
    */
   city?: (number | null) | City
+  /**
+   * Place or address from an import when no venue is linked
+   */
+  locationText?: string | null
   /**
    * External event link (Facebook, Eventbrite, etc.)
    */
@@ -684,6 +693,7 @@ export interface PayloadJob {
           | 'pollInstagramVenue'
           | 'pollGoogleCalendars'
           | 'pollInstagramVenues'
+          | 'importApifyRun'
         taskID: string
         input?:
           | {
@@ -723,6 +733,7 @@ export interface PayloadJob {
         | 'pollInstagramVenue'
         | 'pollGoogleCalendars'
         | 'pollInstagramVenues'
+        | 'importApifyRun'
       )
     | null
   queue?: string | null
@@ -934,6 +945,7 @@ export interface CitiesSelect<T extends boolean = true> {
   country?: T
   timezone?: T
   active?: T
+  apifyLabel?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -954,6 +966,7 @@ export interface EventsSelect<T extends boolean = true> {
   timezone?: T
   venue?: T
   city?: T
+  locationText?: T
   website?: T
   categories?: T
   organizers?: T
@@ -1272,6 +1285,23 @@ export interface TaskPollInstagramVenues {
   input?: unknown
   output: {
     attempted: number
+    failed: number
+  }
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskImportApifyRun".
+ */
+export interface TaskImportApifyRun {
+  input: {
+    runId: string
+    datasetId: string
+  }
+  output: {
+    seen: number
+    created: number
+    updated: number
+    review: number
     failed: number
   }
 }

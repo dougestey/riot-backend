@@ -81,11 +81,17 @@ export default buildConfig({
     },
     jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
       ...defaultJobsCollection,
+      admin: {
+        ...defaultJobsCollection.admin,
+        hidden: false,
+        group: 'System',
+        defaultColumns: ['taskSlug', 'queue', 'createdAt', 'completedAt', 'hasError'],
+      },
       access: {
         read: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
-        create: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
-        update: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
-        delete: ({ req }) => Boolean(req.user?.roles?.includes('admin')),
+        create: () => false,
+        update: () => false,
+        delete: () => false,
       },
     }),
     tasks: ingestionTasks,

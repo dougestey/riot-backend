@@ -34,5 +34,15 @@ export const Cities: CollectionConfig = {
       defaultValue: true,
       index: true,
     },
+    {
+      name: 'apifyLabel',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: {
+        description:
+          'Exact city string from an Apify Facebook run, such as "Saint John, New Brunswick"',
+      },
+    },
   ],
 }
